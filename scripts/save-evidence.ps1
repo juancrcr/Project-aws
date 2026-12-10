@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  Menguji /health dan CRUD lengkap (POST, GET list, GET by id, PUT, DELETE) pada endpoint live,
-  lalu menyimpan output dan backup isi DynamoDB ke folder evidence/ sebelum sesi Learner Lab reset.
+  Menguji /health dan CRUD lengkap (POST, GET list, GET by id, PUT, DELETE) dengan header X-API-Key
+  pada endpoint live, lalu menyimpan output dan backup isi DynamoDB ke folder evidence/.
 #>
 
 $ErrorActionPreference = "Stop"
@@ -12,9 +12,18 @@ $FunctionName = "equipment-loans-api"
 $ApiName = "equipment-loans-http-api"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $EvidenceDir = Join-Path $ProjectRoot "evidence"
+$KeyFile = Join-Path $ProjectRoot ".api-key.local"
 $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 New-Item -ItemType Directory -Force -Path $EvidenceDir | Out-Null
+
+$ApiKey = ""
+if ($env:EQUIPMENT_API_KEY) {
+    $ApiKey = $env:EQUIPMENT_API_KEY.Trim()
+} elseif (Test-Path $KeyFile) {
+    $ApiKey = (Get-Content -Path $KeyFile -Raw).Trim()
+}
 
 $ErrorActionPreference = "Continue"
 $InvokeUrl = ""
@@ -38,7 +47,11 @@ $Log = @()
 function Add-Step($Title, $Method, $Path, $Body = $null) {
     $script:Log += "--- $Title ($Method $Path) ---"
     try {
-        $Params = @{ Uri = "$InvokeUrl$Path"; Method = $Method }
+        $Headers = @{}
+        if ($ApiKey -and $Method -in @("POST", "PUT", "DELETE")) {
+            $Headers["X-API-Key"] = $ApiKey
+        }
+        $Params = @{ Uri = "$InvokeUrl$Path"; Method = $Method; Headers = $Headers }
         if ($Body) { $Params.Body = ($Body | ConvertTo-Json); $Params.ContentType = "application/json" }
         $Res = Invoke-RestMethod @Params
         $script:Log += ($Res | ConvertTo-Json -Depth 6)
@@ -70,6 +83,7 @@ function Add-Step($Title, $Method, $Path, $Body = $null) {
 
 $Log += "=== AWS LEARNER LAB EVIDENCE ($Timestamp) ==="
 $Log += "Invoke URL : $InvokeUrl"
+$Log += "Auth Mode  : X-API-Key Enabled"
 $Log += ""
 
 Add-Step "1. Health check" GET "/health" | Out-Null
@@ -79,7 +93,7 @@ Add-Step "2a. Create sample tetap" POST "/loans" @{
     borrower_id    = "220123456"
     equipment_name = "Oscilloscope Rigol DS1054Z"
     quantity       = 1
-    due_date       = "2026-12-03"
+    due_date       = "2026-12-20"
 } | Out-Null
 
 $Create = Add-Step "2b. Create untuk siklus CRUD" POST "/loans" @{
@@ -87,7 +101,7 @@ $Create = Add-Step "2b. Create untuk siklus CRUD" POST "/loans" @{
     borrower_id    = "240544528"
     equipment_name = "Digital Multimeter Fluke 117"
     quantity       = 2
-    due_date       = "2026-12-05"
+    due_date       = "2026-12-22"
 }
 
 Add-Step "3. Read list" GET "/loans" | Out-Null
@@ -105,8 +119,9 @@ if ($Create -and $Create.item.loan_id) {
 $Log += "--- 8. DynamoDB table status ---"
 $Log += (aws dynamodb describe-table --table-name $TableName --region $Region --query "Table.{Name:TableName,Status:TableStatus,ItemCount:ItemCount}" --output json)
 
-$Log | Out-File -FilePath $ReportFile -Encoding utf8
-aws dynamodb scan --table-name $TableName --region $Region --output json | Out-File -FilePath $BackupFile -Encoding utf8
+[System.IO.File]::WriteAllText($ReportFile, ($Log -join [Environment]::NewLine), $Utf8NoBom)
+$ScanJson = (aws dynamodb scan --table-name $TableName --region $Region --output json) -join [Environment]::NewLine
+[System.IO.File]::WriteAllText($BackupFile, $ScanJson, $Utf8NoBom)
 
 Write-Host "Evidence tersimpan di : $ReportFile" -ForegroundColor Green
 Write-Host "Backup data DynamoDB  : $BackupFile" -ForegroundColor Green
