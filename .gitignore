@@ -5,6 +5,8 @@ __pycache__/
 venv/
 env/
 .env
+.env.*
+.api-key.local
 *.zip
 .DS_Store
 Thumbs.db
