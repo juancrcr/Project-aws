@@ -1,0 +1,33 @@
+{
+    "Items": [
+        {
+            "quantity": {
+                "N": "1"
+            },
+            "equipment_name": {
+                "S": "Oscilloscope Rigol DS1054Z"
+            },
+            "borrowed_at": {
+                "S": "2026-12-10T09:44:13.807280+00:00"
+            },
+            "status": {
+                "S": "BORROWED"
+            },
+            "borrower_id": {
+                "S": "220123456"
+            },
+            "borrower_name": {
+                "S": "Budi Santoso"
+            },
+            "due_date": {
+                "S": "2026-12-20"
+            },
+            "loan_id": {
+                "S": "79ef290f-72e6-41af-82eb-c1e49d81a162"
+            }
+        }
+    ],
+    "Count": 1,
+    "ScannedCount": 1,
+    "ConsumedCapacity": null
+}

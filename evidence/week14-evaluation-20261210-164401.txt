@@ -1,0 +1,66 @@
+=== WEEK 14 FINAL EVALUATION EVIDENCE (20261210-164401) ===
+AWS Account ID : 562544635771
+Region         : us-east-1
+Invoke URL     : https://xs5cnitteruo67mai2m2ve4rby0kbtep.lambda-url.us-east-1.on.aws
+Lambda Name    : equipment-loans-api
+DynamoDB Table : equipment-loans
+X-API-Key      : eqp-****7908 (masked)
+
+============================================================================
+FASE 1: UJI FUNGSIONALITAS APLIKASI & WEB UI (CRUD + FILTER + CORS)
+============================================================================
+[PASS] 1.1 Web UI Dashboard (GET /)
+       HTTP 200 | Content-Length: 13310 bytes | X-Content-Type-Options: nosniff
+[PASS] 1.2 CORS Preflight (OPTIONS /loans)
+       HTTP 204 | Allow-Headers: Content-Type, X-API-Key
+[PASS] 1.3 Health Check & DynamoDB Active (GET /health)
+       HTTP 200 | {"status": "ok", "service": "equipment-loans-api", "table": "equipment-loans", "table_status": "ACTIVE", "auth_enabled": true, "auto_create_table": true, "timestamp": "2026-12-10T09:44:13.035969+00:00"}
+[PASS] 1.4 Create Item Persistensi (POST /loans)
+       HTTP 201 | loan_id=79ef290f-72e6-41af-82eb-c1e49d81a162 | status=BORROWED
+[PASS] 1.5 Create Item Siklus CRUD (POST /loans)
+       HTTP 201 | loan_id=5838b6ad-6122-4358-b5bb-59f36799f95f
+[PASS] 1.6 Read List & KPI Summary (GET /loans)
+       HTTP 200 | count=2 | summary={"total":2,"borrowed":2,"returned":0}
+[PASS] 1.7 Read Detail by ID (GET /loans/5838b6ad-6122-4358-b5bb-59f36799f95f)
+       HTTP 200 | equipment=Digital Multimeter Fluke 117
+[PASS] 1.8 Update Status ke RETURNED (PUT /loans/5838b6ad-6122-4358-b5bb-59f36799f95f)
+       HTTP 200 | status=RETURNED | returned_at=2026-12-10T09:44:16.046044+00:00
+[PASS] 1.9 Filter Query Status (GET /loans?status=BORROWED)
+       HTTP 200 | borrowed_count=1
+[PASS] 1.10 Delete & Verifikasi 404 (DELETE + GET /loans/5838b6ad-6122-4358-b5bb-59f36799f95f)
+       DELETE HTTP 200 -> GET HTTP 404 ({"error": "Loan not found", "loan_id": "5838b6ad-6122-4358-b5bb-59f36799f95f"})
+
+============================================================================
+FASE 2: UJI KEAMANAN (X-API-KEY AUTH, INPUT VALIDATION, & CREDENTIAL SCAN)
+============================================================================
+[PASS] 2.1 Tolak POST Tanpa X-API-Key (HTTP 401)
+       HTTP 401 | {"error": "Unauthorized: valid X-API-Key header is required"}
+[PASS] 2.2 Tolak POST dengan X-API-Key Salah (HTTP 401)
+       HTTP 401 | {"error": "Unauthorized: valid X-API-Key header is required"}
+[PASS] 2.3 Tolak DELETE Tanpa X-API-Key & Data Tetap Aman
+       DELETE HTTP 401 | Verify GET HTTP 200
+[PASS] 2.4 Validasi Input Ketat Menolak Payload Tidak Valid (HTTP 400)
+       HTTP 400 | {"error": "quantity must be between 1 and 1000"}
+[PASS] 2.5 Pemindaian Kredensial AWS Statis di Repositori (0 Leaked Keys)
+       Ditemukan 0 kredensial AWS statis pada file sumber/skrip/dokumen.
+
+============================================================================
+FASE 3: UJI PERSISTENSI DATA (LINTAS RECYCLE / COLD-START KONTAINER LAMBDA)
+============================================================================
+[PASS] 3.1 Persistensi Data di DynamoDB Setelah Recycle Kontainer Lambda
+       loan_id=79ef290f-72e6-41af-82eb-c1e49d81a162 | borrowed_at sebelum=2026-12-10T09:44:13.807280+00:00 | sesudah=2026-12-10T09:44:13.807280+00:00
+
+============================================================================
+FASE 4: UJI KEGAGALAN & PEMULIHAN SISTEM (FAILURE & RECOVERY)
+============================================================================
+[PASS] 4.1a Graceful Failure Saat Tabel DynamoDB Tidak Tersedia (HTTP 503 & 500)
+       /health -> HTTP 503 (unhealthy) | /loans -> HTTP 500 (DynamoDB operation failed)
+[PASS] 4.1b Pemulihan Layanan Konfigurasi Tabel (Recovery -> HTTP 200 ACTIVE)
+       /health pasca-recovery -> HTTP 200 ({"status": "ok", "service": "equipment-loans-api", "table": "equipment-loans", "table_status": "ACTIVE", "auth_enabled": true, "auto_create_table": true, "timestamp": "2026-12-10T09:44:50.627517+00:00"})
+[PASS] 4.2 Disaster Recovery: Hapus Data -> Restore dari Backup JSON DynamoDB
+       Setelah hapus: HTTP 404 | Setelah restore backup: HTTP 200 (loan_id=79ef290f-72e6-41af-82eb-c1e49d81a162 pulih utuh)
+
+============================================================================
+RINGKASAN HASIL EVALUASI WEEK 14
+============================================================================
+Total Skenario: 19 | PASS: 19 | FAIL: 0
