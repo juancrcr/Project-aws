@@ -5,7 +5,7 @@ Proyek individu AWS Cloud Computing Week 14, Track C Serverless, sistem pencatat
 - **Nama:** Juan Christopher Reinaldo Sipayung
 - **NIM:** 24/544528/TK/60526
 - **Region:** `us-east-1`
-- **Laporan Akhir:** [`docs/Laporan_Final_Week14.docx`](docs/Laporan_Final_Week14.docx) dan [`docs/Laporan_Final_Week14.md`](docs/Laporan_Final_Week14.md)
+- **Laporan Akhir:** [`docs/Laporan_Final_Week14.docx`](docs/Laporan_Final_Week14.docx)
 - **Laporan Awal Week 12:** [`docs/Laporan_Week12.pdf`](docs/Laporan_Week12.pdf)
 
 ## 1. Arsitektur Akhir
@@ -117,7 +117,6 @@ bash scripts/cleanup-aws.sh
 ├── docs/
 │   ├── arsitektur-equipment-loans.drawio.png
 │   ├── Laporan_Final_Week14.docx
-│   ├── Laporan_Final_Week14.md
 │   ├── Laporan_Week12.docx
 │   └── Laporan_Week12.pdf
 ├── evidence/
