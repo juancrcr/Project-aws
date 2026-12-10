@@ -3,12 +3,11 @@
 Proyek Akhir Individu (**Week 14: Final Submission**) mata kuliah Komputasi Awan — **Track C (Serverless)**: sistem manajemen peminjaman dan pengembalian alat laboratorium (*Equipment Loans*) pada infrastruktur **AWS Academy Learner Lab / Sandbox (`us-east-1`)**.
 
 - **Nama:** Juan Christopher Reinaldo Sipayung (`24/544528/TK/60526`)
-- **Track:** Track C — Serverless (`Lambda Function URL` + `AWS Lambda` + `Amazon DynamoDB` + `CloudWatch Logs`)
+- **Track:** Track C Serverless (`Lambda Function URL` + `AWS Lambda` + `Amazon DynamoDB` + `CloudWatch Logs`)
 - **Region:** `us-east-1` (AWS Academy Cloud Foundations Sandbox)
 - **Video Demo (3–5 Menit):** `[Tempelkan tautan publik Video Demo Google Drive / YouTube di sini sebelum submit]`
 - **Dokumen Evaluasi & Laporan:**
-  - Laporan Evaluasi Akhir (Week 14): [`docs/Laporan_Final_Week14.md`](docs/Laporan_Final_Week14.md) | Versi Word: [`docs/Laporan_Final_Week14.docx`](docs/Laporan_Final_Week14.docx)
-  - Panduan & Naskah Video Demo: [`docs/Panduan_Video_Demo_3-5_Menit.md`](docs/Panduan_Video_Demo_3-5_Menit.md)
+  - Laporan Evaluasi Akhir (Week 14):[`docs/Laporan_Final_Week14.docx`](docs/Laporan_Final_Week14.docx)
   - Laporan Desain Awal (Week 12): [`docs/Laporan_Week12.pdf`](docs/Laporan_Week12.pdf)
 
 ---
