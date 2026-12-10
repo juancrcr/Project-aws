@@ -1,4 +1,4 @@
-# AWS Equipment Loans — Serverless Portal & CRUD API
+# AWS Equipment Loans Serverless Portal & CRUD API
 
 Proyek Akhir Individu (**Week 14: Final Submission**) mata kuliah Komputasi Awan — **Track C (Serverless)**: sistem manajemen peminjaman dan pengembalian alat laboratorium (*Equipment Loans*) pada infrastruktur **AWS Academy Learner Lab / Sandbox (`us-east-1`)**.
 
